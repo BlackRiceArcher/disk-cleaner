@@ -34,14 +34,14 @@ namespace CDiskCleaner
             Invalidate();
         }
 
-        private int RowHeight { get { return (int)Math.Round(50 * DeviceDpi / 96.0); } }
+        private int RowHeight { get { return (int)Math.Round(50 * Theme.Scale); } }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
             g.Clear(Color.White);
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            float s = DeviceDpi / 96f;
+            float s = Theme.Scale;
             int rowH = RowHeight;
             int total = _items.Count * rowH;
             int maxScroll = Math.Max(0, total - Height);
@@ -61,37 +61,37 @@ namespace CDiskCleaner
                         Theme.FillRound(g, row, 6f * s, Theme.Hover);
                 }
 
-                int cx = 14;
+                int cx = Theme.Px(14);
                 int cy = y + rowH / 2;
-                var box = new Rectangle(cx, cy - 9, 18, 18);
+                var box = new Rectangle(cx, cy - Theme.Px(9), Theme.Px(18), Theme.Px(18));
                 if (item.Checked)
                 {
-                    Theme.FillRound(g, box, 4f, Theme.Navy);
-                    using (var p = new Pen(Color.White, 2f))
+                    Theme.FillRound(g, box, 4f * s, Theme.Navy);
+                    using (var p = new Pen(Color.White, 2f * s))
                     {
                         p.StartCap = LineCap.Round;
                         p.EndCap = LineCap.Round;
                         g.DrawLines(p, new[]
                         {
-                            new PointF(box.X + 4.5f, box.Y + 9f),
-                            new PointF(box.X + 7.8f, box.Y + 12.4f),
-                            new PointF(box.X + 13.6f, box.Y + 5.6f)
+                            new PointF(box.X + 4.5f * s, box.Y + 9f * s),
+                            new PointF(box.X + 7.8f * s, box.Y + 12.4f * s),
+                            new PointF(box.X + 13.6f * s, box.Y + 5.6f * s)
                         });
                     }
                 }
                 else
                 {
-                    using (var path = Theme.Round(box, 4f))
+                    using (var path = Theme.Round(box, 4f * s))
                     {
                         using (var b = new SolidBrush(Color.White)) g.FillPath(b, path);
-                        using (var p = new Pen(Color.FromArgb(178, 186, 198), 1.4f)) g.DrawPath(p, path);
+                        using (var p = new Pen(Color.FromArgb(178, 186, 198), 1.4f * s)) g.DrawPath(p, path);
                     }
                 }
 
-                int textX = 40;
-                int rightLimit = Width - 12;
+                int textX = Theme.Px(40);
+                int rightLimit = Width - Theme.Px(12);
                 int pillW = (int)(38 * s);
-                var pill = new Rectangle(rightLimit - pillW, cy - 10, pillW, 20);
+                var pill = new Rectangle(rightLimit - pillW, cy - Theme.Px(10), pillW, Theme.Px(20));
                 if (item.Caution)
                 {
                     Theme.FillRound(g, pill, 10f, Theme.WarnSoft);
@@ -106,17 +106,17 @@ namespace CDiskCleaner
                 }
 
                 int sizeW = (int)(92 * s);
-                var sizeRect = new Rectangle(pill.X - sizeW - 8, cy - 12, sizeW, 24);
+                var sizeRect = new Rectangle(pill.X - sizeW - Theme.Px(8), cy - Theme.Px(12), sizeW, Theme.Px(24));
                 TextRenderer.DrawText(g, item.Size > 0 ? Theme.Size(item.Size) : "—", Theme.BodyBold, sizeRect,
                     item.Size > 0 ? Theme.Text : Theme.Faint,
                     TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
-                int nameW = Math.Max(30, sizeRect.X - textX - 8);
+                int nameW = Math.Max(30, sizeRect.X - textX - Theme.Px(8));
                 TextRenderer.DrawText(g, item.Name, Theme.BodyBold,
-                    new Rectangle(textX, y + 7, nameW, 20), Theme.Text,
+                    new Rectangle(textX, y + Theme.Px(7), nameW, Theme.Px(20)), Theme.Text,
                     TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
                 TextRenderer.DrawText(g, item.Desc, Theme.Small,
-                    new Rectangle(textX, y + 27, nameW, 16), Theme.Dim,
+                    new Rectangle(textX, y + Theme.Px(27), nameW, Theme.Px(16)), Theme.Dim,
                     TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
             }
             g.ResetClip();
