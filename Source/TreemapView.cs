@@ -91,7 +91,7 @@ namespace CDiskCleaner
                 return;
             }
 
-            float s = DeviceDpi / 96f;
+            float s = Theme.Scale;
             for (int i = 0; i < _rects.Length && i < _items.Count; i++)
             {
                 var r = _rects[i];
@@ -102,10 +102,10 @@ namespace CDiskCleaner
 
                 if (rr.Width >= 70 * s && rr.Height >= 34 * s)
                 {
-                    var nameRect = new Rectangle((int)rr.X + 6, (int)rr.Y + 4, (int)rr.Width - 12, 18);
+                    var nameRect = new Rectangle((int)rr.X + Theme.Px(6), (int)rr.Y + Theme.Px(4), (int)rr.Width - Theme.Px(12), Theme.Px(18));
                     TextRenderer.DrawText(g, _items[i].Name, Theme.SmallBold, nameRect, Color.White,
                         TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
-                    var sizeRect = new Rectangle((int)rr.X + 6, (int)rr.Y + 22, (int)rr.Width - 12, 14);
+                    var sizeRect = new Rectangle((int)rr.X + Theme.Px(6), (int)rr.Y + Theme.Px(22), (int)rr.Width - Theme.Px(12), Theme.Px(14));
                     TextRenderer.DrawText(g, Theme.Size(_items[i].Size), Theme.Tiny, sizeRect,
                         Color.FromArgb(218, 229, 242),
                         TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
@@ -113,14 +113,14 @@ namespace CDiskCleaner
                     if (rr.Width >= 110 * s && rr.Height >= 110 * s && _root != null && _root.Size > 0)
                     {
                         string pct = string.Format("{0:0.#}%", _items[i].Size * 100.0 / _root.Size);
-                        var pctRect = new Rectangle((int)rr.X, (int)(rr.Y + rr.Height / 2), (int)rr.Width, 26);
+                        var pctRect = new Rectangle((int)rr.X, (int)(rr.Y + rr.Height / 2), (int)rr.Width, Theme.Px(26));
                         TextRenderer.DrawText(g, pct, Theme.Num, pctRect, Color.FromArgb(200, 214, 232),
                             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                     }
                 }
                 else if (rr.Width >= 44 * s && rr.Height >= 17 * s)
                 {
-                    var nameRect = new Rectangle((int)rr.X + 4, (int)rr.Y + 2, (int)rr.Width - 8, (int)rr.Height - 4);
+                    var nameRect = new Rectangle((int)rr.X + Theme.Px(4), (int)rr.Y + Theme.Px(2), (int)rr.Width - Theme.Px(8), (int)rr.Height - Theme.Px(4));
                     TextRenderer.DrawText(g, _items[i].Name, Theme.Tiny, nameRect, Color.White,
                         TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
                 }
@@ -143,7 +143,7 @@ namespace CDiskCleaner
 
         private void DrawTooltip(Graphics g, Node node)
         {
-            float s = DeviceDpi / 96f;
+            float s = Theme.Scale;
             string title = node.Name;
             if (title.Length > 52) title = title.Substring(0, 50) + "…";
             string path = node.FullPath;
@@ -157,16 +157,16 @@ namespace CDiskCleaner
 
             int w = Math.Max(TextRenderer.MeasureText(title, Theme.SmallBold).Width,
                      Math.Max(TextRenderer.MeasureText(line2, Theme.Small).Width,
-                              TextRenderer.MeasureText(path, Theme.Tiny).Width)) + 24;
-            w = Math.Min(w, Width - 16);
+                              TextRenderer.MeasureText(path, Theme.Tiny).Width)) + Theme.Px(24);
+            w = Math.Min(w, Width - Theme.Px(16));
             int h = (int)(64 * s);
 
-            int x = _mouse.X + 16;
-            int y = _mouse.Y + 18;
-            if (x + w > Width - 6) x = _mouse.X - w - 12;
-            if (y + h > Height - 6) y = _mouse.Y - h - 12;
-            if (x < 4) x = 4;
-            if (y < 4) y = 4;
+            int x = _mouse.X + Theme.Px(16);
+            int y = _mouse.Y + Theme.Px(18);
+            if (x + w > Width - Theme.Px(6)) x = _mouse.X - w - Theme.Px(12);
+            if (y + h > Height - Theme.Px(6)) y = _mouse.Y - h - Theme.Px(12);
+            if (x < Theme.Px(4)) x = Theme.Px(4);
+            if (y < Theme.Px(4)) y = Theme.Px(4);
 
             var box = new Rectangle(x, y, w, h);
             using (var path2 = Theme.Round(box, 6f * s))
@@ -175,13 +175,13 @@ namespace CDiskCleaner
                 using (var p = new Pen(Theme.Gold, 1f)) g.DrawPath(p, path2);
             }
             TextRenderer.DrawText(g, title, Theme.SmallBold,
-                new Rectangle(x + 12, y + 7, w - 24, 18), Color.White,
+                new Rectangle(x + Theme.Px(12), y + Theme.Px(7), w - Theme.Px(24), Theme.Px(18)), Color.White,
                 TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
             TextRenderer.DrawText(g, line2, Theme.Small,
-                new Rectangle(x + 12, y + 26, w - 24, 17), Theme.GoldSoft,
+                new Rectangle(x + Theme.Px(12), y + Theme.Px(26), w - Theme.Px(24), Theme.Px(17)), Theme.GoldSoft,
                 TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
             TextRenderer.DrawText(g, path, Theme.Tiny,
-                new Rectangle(x + 12, y + 43, w - 24, 15), Color.FromArgb(176, 190, 208),
+                new Rectangle(x + Theme.Px(12), y + Theme.Px(43), w - Theme.Px(24), Theme.Px(15)), Color.FromArgb(176, 190, 208),
                 TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
         }
 
