@@ -27,7 +27,7 @@ namespace CDiskCleaner
             using (var brush = new LinearGradientBrush(ClientRectangle, Theme.Navy, Theme.Navy2, LinearGradientMode.Horizontal))
                 g.FillRectangle(brush, ClientRectangle);
 
-            float s = DeviceDpi / 96f;
+            float s = Theme.Scale;
             int pad = (int)Math.Round(30 * s);
 
             using (var b = new SolidBrush(Theme.Gold))
