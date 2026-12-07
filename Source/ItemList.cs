@@ -44,8 +44,8 @@ namespace CDiskCleaner
             Invalidate();
         }
 
-        private int RowHeight { get { return (int)Math.Round(31 * DeviceDpi / 96.0); } }
-        private int HeaderHeight { get { return (int)Math.Round(30 * DeviceDpi / 96.0); } }
+        private int RowHeight { get { return (int)Math.Round(31 * Theme.Scale); } }
+        private int HeaderHeight { get { return (int)Math.Round(30 * Theme.Scale); } }
 
         private int ContentHeight { get { return _rows.Count * RowHeight; } }
         private int ViewHeight { get { return Math.Max(0, Height - HeaderHeight); } }
@@ -61,20 +61,20 @@ namespace CDiskCleaner
         {
             var g = e.Graphics;
             g.Clear(Color.White);
-            float s = DeviceDpi / 96f;
+            float s = Theme.Scale;
             int w = Width;
             int headerH = HeaderHeight;
             int rowH = RowHeight;
 
-            int right = w - 12;
+            int right = w - Theme.Px(12);
             int dateW = (int)(110 * s);
             int pctW = (int)(56 * s);
             int sizeW = (int)(86 * s);
             int dateX = right - dateW;
             int pctX = dateX - pctW - 4;
             int sizeX = pctX - sizeW - 4;
-            int nameX = 26;
-            int nameW = Math.Max(20, sizeX - nameX - 8);
+            int nameX = Theme.Px(26);
+            int nameW = Math.Max(20, sizeX - nameX - Theme.Px(8));
 
             // header
             using (var b = new SolidBrush(Color.FromArgb(250, 249, 246)))
@@ -122,8 +122,8 @@ namespace CDiskCleaner
 
                 var row = _rows[i];
                 int cy = y + rowH / 2;
-                var dot = new Rectangle(8, cy - 3, 7, 7);
-                Theme.FillRound(g, dot, 2f, Theme.NodeColor(row.Node));
+                var dot = new Rectangle(Theme.Px(8), cy - Theme.Px(3), Theme.Px(7), Theme.Px(7));
+                Theme.FillRound(g, dot, 2f * s, Theme.NodeColor(row.Node));
 
                 TextRenderer.DrawText(g, row.Name, row.IsDir ? Theme.BodyBold : Theme.Body,
                     new Rectangle(nameX, y, nameW, rowH), Theme.Text,
