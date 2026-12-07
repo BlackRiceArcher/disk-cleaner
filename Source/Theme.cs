@@ -27,16 +27,74 @@ namespace CDiskCleaner
         public static readonly Color Hover = Color.FromArgb(246, 248, 252);
         public static readonly Color Selected = Color.FromArgb(232, 239, 249);
 
-        public static readonly Font Title = new Font("Microsoft YaHei UI", 17f, FontStyle.Bold);
-        public static readonly Font H2 = new Font("Microsoft YaHei UI", 11.5f, FontStyle.Bold);
-        public static readonly Font H3 = new Font("Microsoft YaHei UI", 9.75f, FontStyle.Bold);
-        public static readonly Font Body = new Font("Microsoft YaHei UI", 9.25f, FontStyle.Regular);
-        public static readonly Font BodyBold = new Font("Microsoft YaHei UI", 9.25f, FontStyle.Bold);
-        public static readonly Font Small = new Font("Microsoft YaHei UI", 8.25f, FontStyle.Regular);
-        public static readonly Font SmallBold = new Font("Microsoft YaHei UI", 8.25f, FontStyle.Bold);
-        public static readonly Font Tiny = new Font("Microsoft YaHei UI", 7.5f, FontStyle.Regular);
-        public static readonly Font Num = new Font("Microsoft YaHei UI", 15f, FontStyle.Bold);
-        public static readonly Font HeaderSub = new Font("Microsoft YaHei UI", 8.75f, FontStyle.Regular);
+        /// <summary>统一 DPI 缩放系数，所有界面尺寸与字体均基于此值。</summary>
+        public static float Scale = 1f;
+
+        public static Font Title;
+        public static Font H2;
+        public static Font H3;
+        public static Font Body;
+        public static Font BodyBold;
+        public static Font Small;
+        public static Font SmallBold;
+        public static Font Tiny;
+        public static Font Num;
+
+        /// <summary>按实际 DPI 初始化缩放与字体，必须在创建任何窗体前调用。</summary>
+        public static void Init(float scale)
+        {
+            Scale = Math.Max(1f, Math.Min(3f, (float)Math.Round(scale, 2)));
+            Title = Make(17f, FontStyle.Bold);
+            H2 = Make(11.5f, FontStyle.Bold);
+            H3 = Make(9.75f, FontStyle.Bold);
+            Body = Make(9.25f, FontStyle.Regular);
+            BodyBold = Make(9.25f, FontStyle.Bold);
+            Small = Make(8.25f, FontStyle.Regular);
+            SmallBold = Make(8.25f, FontStyle.Bold);
+            Tiny = Make(7.5f, FontStyle.Regular);
+            Num = Make(15f, FontStyle.Bold);
+        }
+
+        // 字号以像素为单位换算，避免磅值字体再被系统 DPI 二次放大
+        private static Font Make(float points, FontStyle style)
+        {
+            return new Font("Microsoft YaHei UI", points * 96f / 72f * Scale, style, GraphicsUnit.Pixel);
+        }
+
+        public static int Px(float v)
+        {
+            return (int)Math.Round(v * Scale);
+        }
+
+        public static float Pxf(float v)
+        {
+            return v * Scale;
+        }
+
+        /// <summary>读取 GDI 实际使用的屏幕 DPI，与 TextRenderer 的字体缩放保持一致。</summary>
+        public static float DetectScale()
+        {
+            IntPtr dc = GetDC(IntPtr.Zero);
+            try
+            {
+                int dpi = GetDeviceCaps(dc, 88); // LOGPIXELSX
+                if (dpi <= 0) return 1f;
+                return dpi / 96f;
+            }
+            finally
+            {
+                ReleaseDC(IntPtr.Zero, dc);
+            }
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr GetDC(IntPtr hWnd);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+
+        [System.Runtime.InteropServices.DllImport("gdi32.dll")]
+        private static extern int GetDeviceCaps(IntPtr hdc, int index);
 
         private static readonly Color[] DirPalette =
         {
@@ -148,7 +206,7 @@ namespace CDiskCleaner
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Theme.Bg);
-            float s = DeviceDpi / 96f;
+            float s = Theme.Scale;
             var r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 2.5f);
             using (var path = Theme.Round(r, Radius * s))
             {
@@ -186,7 +244,7 @@ namespace CDiskCleaner
         {
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            float s = DeviceDpi / 96f;
+            float s = Theme.Scale;
             Color fill, text, border;
 
             switch (Kind)
