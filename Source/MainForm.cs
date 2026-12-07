@@ -79,7 +79,6 @@ namespace CDiskCleaner
             AutoScaleMode = AutoScaleMode.None;
             StartPosition = FormStartPosition.CenterScreen;
             DoubleBuffered = true;
-            MinimumSize = new Size(1080, 700);
             Icon = BuildIcon();
 
             if (_shotFile != null)
@@ -94,7 +93,7 @@ namespace CDiskCleaner
             _uiTimer.Tick += delegate { UpdateScanProgress(); };
         }
 
-        private float S { get { return DeviceDpi / 96f; } }
+        private float S { get { return Theme.Scale; } }
         private int Px(float v) { return (int)Math.Round(v * S); }
 
         private static Label MakeLabel(Control parent, string text, Font font, Color color)
@@ -260,8 +259,11 @@ namespace CDiskCleaner
             if (!_sizeApplied)
             {
                 _sizeApplied = true;
-                ClientSize = new Size(Px(1340), Px(840));
-                MinimumSize = new Size(Px(1080), Px(700));
+                var wa = Screen.PrimaryScreen.WorkingArea;
+                int w = Math.Min(Px(1340), Math.Max(Px(900), wa.Width - Px(40)));
+                int h = Math.Min(Px(840), Math.Max(Px(600), wa.Height - Px(40)));
+                ClientSize = new Size(w, h);
+                MinimumSize = new Size(Math.Min(Px(1080), w), Math.Min(Px(700), h));
             }
             LayoutUi();
         }
