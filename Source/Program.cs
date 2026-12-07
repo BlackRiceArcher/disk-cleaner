@@ -14,6 +14,8 @@ namespace CDiskCleaner
         [STAThread]
         private static void Main(string[] args)
         {
+            Theme.Init(Theme.DetectScale());
+
             if (args.Length >= 2 && args[0] == "--scan")
             {
                 string outFile = args.Length >= 3 ? args[2] : Path.Combine(Path.GetTempPath(), "cdc_scan.txt");
