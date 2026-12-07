@@ -43,7 +43,7 @@ namespace CDiskCleaner
             var g = e.Graphics;
             g.Clear(Theme.Bg);
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            float s = DeviceDpi / 96f;
+            float s = Theme.Scale;
 
             int h = (int)(32 * s);
             int y = (Height - h) / 2;
