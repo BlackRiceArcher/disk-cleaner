@@ -43,7 +43,7 @@ namespace CDiskCleaner
                 {
                     string text = i == 0 ? chain[i].Name.TrimEnd('\\') : chain[i].Name;
                     if (string.IsNullOrEmpty(text)) text = "C:";
-                    int w = TextRenderer.MeasureText(text, i == chain.Count - 1 ? Theme.SmallBold : Theme.Small).Width + 6;
+                    int w = TextRenderer.MeasureText(text, i == chain.Count - 1 ? Theme.SmallBold : Theme.Small).Width + Theme.Px(6);
                     _segments.Add(new Segment
                     {
                         Text = text,
@@ -51,19 +51,19 @@ namespace CDiskCleaner
                         Bounds = new Rectangle(x, 0, w, Height),
                         IsLast = i == chain.Count - 1
                     });
-                    x += w + 18;
+                    x += w + Theme.Px(18);
                 }
 
                 int total = x;
                 int start = 0;
                 while (total > Width && start < _segments.Count - 2)
                 {
-                    total -= _segments[start].Bounds.Width + 18;
+                    total -= _segments[start].Bounds.Width + Theme.Px(18);
                     start++;
                 }
                 if (start > 0)
                 {
-                    int shift = _segments[start].Bounds.X - 18;
+                    int shift = _segments[start].Bounds.X - Theme.Px(18);
                     for (int i = start; i < _segments.Count; i++)
                     {
                         var b = _segments[i].Bounds;
@@ -86,13 +86,13 @@ namespace CDiskCleaner
             {
                 var seg = _segments[i];
                 var r = seg.Bounds;
-                r.Offset(0, (Height - 20) / 2);
-                r.Height = 20;
+                r.Offset(0, (Height - Theme.Px(20)) / 2);
+                r.Height = Theme.Px(20);
 
                 if (i > 0)
                 {
                     TextRenderer.DrawText(g, "›", Theme.Small,
-                        new Rectangle(r.X - 14, r.Y, 12, r.Height), Theme.Faint,
+                        new Rectangle(r.X - Theme.Px(14), r.Y, Theme.Px(12), r.Height), Theme.Faint,
                         TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
                 }
 
@@ -103,7 +103,7 @@ namespace CDiskCleaner
                 if (i == _hover)
                 {
                     using (var p = new Pen(Theme.Blue))
-                        g.DrawLine(p, r.X, r.Bottom - 2, r.Right, r.Bottom - 2);
+                        g.DrawLine(p, r.X, r.Bottom - Theme.Px(2), r.Right, r.Bottom - Theme.Px(2));
                 }
             }
         }
@@ -113,9 +113,9 @@ namespace CDiskCleaner
             for (int i = 0; i < _segments.Count; i++)
             {
                 var r = _segments[i].Bounds;
-                r.Offset(0, (Height - 20) / 2);
-                r.Height = 20;
-                r.Inflate(4, 2);
+                r.Offset(0, (Height - Theme.Px(20)) / 2);
+                r.Height = Theme.Px(20);
+                r.Inflate(Theme.Px(4), Theme.Px(2));
                 if (r.Contains(p)) return i;
             }
             return -1;
