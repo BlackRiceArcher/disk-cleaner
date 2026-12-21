@@ -21,6 +21,7 @@ $sources = @(
 & $csc /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 /langversion:7.3 `
     /out:"$root\磁盘清理工具.exe" `
     /win32icon:"$src\app.ico" /win32manifest:"$src\app.manifest" `
+    /resource:"$src\logo.png,CDiskCleaner.logo.png" `
     /r:"$fw\mscorlib.dll" /r:"$fw\System.dll" /r:"$fw\System.Core.dll" `
     /r:"$fw\System.Drawing.dll" /r:"$fw\System.Windows.Forms.dll" /r:"$fw\Microsoft.VisualBasic.dll" `
     $sources
