@@ -83,7 +83,7 @@ namespace CDiskCleaner
             _shotFile = shotFile;
             _shotPath = shotPath;
 
-            Text = "磁盘清理工具 v0.2.0";
+            Text = "磁盘清理工具 v0.2.1";
             BackColor = Theme.Bg;
             ForeColor = Theme.Text;
             Font = Theme.Body;
@@ -126,20 +126,20 @@ namespace CDiskCleaner
         {
             try
             {
-                using (var bmp = new Bitmap(64, 64))
+                using (var st = typeof(MainForm).Assembly.GetManifestResourceStream("CDiskCleaner.logo.png"))
                 {
-                    using (var g = Graphics.FromImage(bmp))
+                    if (st == null) return null;
+                    using (var img = Image.FromStream(st))
+                    using (var bmp = new Bitmap(64, 64))
                     {
-                        g.SmoothingMode = SmoothingMode.AntiAlias;
-                        g.Clear(Color.Transparent);
-                        using (var path = Theme.Round(new RectangleF(0.5f, 0.5f, 63, 63), 14f))
-                        using (var b = new SolidBrush(Theme.Navy)) g.FillPath(b, path);
-                        using (var b = new SolidBrush(Theme.Gold)) g.FillRectangle(b, 14, 16, 13, 32);
-                        using (var b = new SolidBrush(Color.White)) g.FillRectangle(b, 31, 16, 19, 14);
-                        using (var b = new SolidBrush(Color.FromArgb(74, 123, 184))) g.FillRectangle(b, 31, 34, 19, 14);
+                        using (var g = Graphics.FromImage(bmp))
+                        {
+                            g.SmoothingMode = SmoothingMode.AntiAlias;
+                            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                            g.DrawImage(img, new Rectangle(0, 0, 64, 64));
+                        }
+                        return Icon.FromHandle(bmp.GetHicon());
                     }
-                    IntPtr h = bmp.GetHicon();
-                    return Icon.FromHandle(h);
                 }
             }
             catch { return null; }
