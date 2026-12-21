@@ -36,6 +36,17 @@ namespace CDiskCleaner
         private CleanupList _cleanList;
         private FlatButton _btnClean;
         private FlatButton _btnCleanRescan;
+        private Control _vSplit;
+        private Control _hSplit;
+        private FlatButton _btnHideList;
+        private bool _listHidden;
+        private bool _busy;
+        private int _leftW;
+        private int _mapH;
+        private bool _dragVertical;
+        private bool _dragHorizontal;
+        private int _dragOrigin;
+        private int _dragBase;
 
         private Label _lblMapTitle;
         private Breadcrumb _crumbs;
@@ -72,7 +83,7 @@ namespace CDiskCleaner
             _shotFile = shotFile;
             _shotPath = shotPath;
 
-            Text = "磁盘清理工具";
+            Text = "磁盘清理工具 v0.2.0";
             BackColor = Theme.Bg;
             ForeColor = Theme.Text;
             Font = Theme.Body;
@@ -251,6 +262,60 @@ namespace CDiskCleaner
                 if (row.Node != null) ShowNodeMenu(row.Node, pt);
             };
             _listCard.Controls.Add(_list);
+
+            _vSplit = MakeSplitter(true);
+            _hSplit = MakeSplitter(false);
+            Controls.Add(_vSplit);
+            Controls.Add(_hSplit);
+
+            _btnHideList = new FlatButton { Text = "隐藏", Kind = FlatButton.BtnStyle.Ghost };
+            _btnHideList.Click += delegate
+            {
+                _listHidden = !_listHidden;
+                LayoutUi();
+            };
+            _listCard.Controls.Add(_btnHideList);
+        }
+
+        private Control MakeSplitter(bool vertical)
+        {
+            var p = new Panel { BackColor = Theme.Bg, Cursor = vertical ? Cursors.SizeWE : Cursors.SizeNS };
+            p.Paint += delegate(object s, PaintEventArgs e)
+            {
+                var g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var b = new SolidBrush(Color.FromArgb(212, 207, 196)))
+                {
+                    if (vertical)
+                        g.FillRectangle(b, p.Width / 2 - 1, p.Height / 2 - Theme.Px(16), 2, Theme.Px(32));
+                    else
+                        g.FillRectangle(b, p.Width / 2 - Theme.Px(16), p.Height / 2 - 1, Theme.Px(32), 2);
+                }
+            };
+            p.MouseDown += delegate(object s, MouseEventArgs e)
+            {
+                if (e.Button != MouseButtons.Left) return;
+                _dragVertical = vertical;
+                _dragHorizontal = !vertical;
+                _dragOrigin = vertical ? Cursor.Position.X : Cursor.Position.Y;
+                _dragBase = vertical ? _leftW : _mapH;
+                p.Capture = true;
+            };
+            p.MouseMove += delegate(object s, MouseEventArgs e)
+            {
+                if (e.Button != MouseButtons.Left) return;
+                if (_dragVertical) _leftW = _dragBase + (Cursor.Position.X - _dragOrigin);
+                else if (_dragHorizontal) _mapH = _dragBase + (Cursor.Position.Y - _dragOrigin);
+                else return;
+                LayoutUi();
+            };
+            p.MouseUp += delegate
+            {
+                _dragVertical = false;
+                _dragHorizontal = false;
+                p.Capture = false;
+            };
+            return p;
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -297,16 +362,52 @@ namespace CDiskCleaner
 
             int bodyTop = headerH + driveH;
             int bodyH = h - bodyTop - statusH;
-            int leftW = (int)Math.Round(400 * s);
             int cardH = bodyH - pad * 2;
+            int splitW = pad;
+
+            int minLeft = Theme.Px(300);
+            int maxLeft = Math.Max(minLeft, w - pad * 3 - Theme.Px(400));
+            int leftW = _leftW > 0 ? _leftW : Theme.Px(400);
+            leftW = Math.Max(minLeft, Math.Min(maxLeft, leftW));
+            _leftW = leftW;
 
             _leftCard.SetBounds(pad, bodyTop + pad, leftW, cardH);
+            _vSplit.SetBounds(pad + leftW, bodyTop + pad, splitW, cardH);
 
-            int rightX = pad * 2 + leftW;
-            int rightW = w - rightX - pad;
-            int mapH = (int)((cardH - pad) * 0.60f);
-            _mapCard.SetBounds(rightX, bodyTop + pad, rightW, mapH);
-            _listCard.SetBounds(rightX, bodyTop + pad + mapH + pad, rightW, cardH - mapH - pad);
+            int rightX = pad + leftW + splitW;
+            int rightW = Math.Max(Theme.Px(320), w - rightX - pad);
+
+            int collapsedH = Theme.Px(54);
+            if (_listHidden)
+            {
+                int hiddenMapH = Math.Max(Theme.Px(200), cardH - collapsedH - splitW);
+                _mapCard.SetBounds(rightX, bodyTop + pad, rightW, hiddenMapH);
+                _hSplit.Visible = true;
+                _hSplit.SetBounds(rightX, bodyTop + pad + hiddenMapH, rightW, splitW);
+                _listCard.SetBounds(rightX, bodyTop + pad + hiddenMapH + splitW, rightW, collapsedH);
+                _mapH = hiddenMapH;
+                _list.Visible = false;
+                _btnTabChildren.Visible = false;
+                _btnTabBig.Visible = false;
+                _btnHideList.Text = "显示明细";
+            }
+            else
+            {
+                _list.Visible = true;
+                _btnTabChildren.Visible = true;
+                _btnTabBig.Visible = true;
+                _btnHideList.Text = "隐藏";
+
+                int minMap = Theme.Px(180);
+                int maxMap = Math.Max(minMap, cardH - splitW - Theme.Px(160));
+                int mapH = _mapH > 0 ? _mapH : (int)((cardH - splitW) * 0.60f);
+                mapH = Math.Max(minMap, Math.Min(maxMap, mapH));
+                _mapH = mapH;
+
+                _mapCard.SetBounds(rightX, bodyTop + pad, rightW, mapH);
+                _hSplit.SetBounds(rightX, bodyTop + pad + mapH, rightW, splitW);
+                _listCard.SetBounds(rightX, bodyTop + pad + mapH + splitW, rightW, cardH - mapH - splitW);
+            }
 
             // 左侧清理卡片
             int cw = _leftCard.Width;
@@ -338,7 +439,11 @@ namespace CDiskCleaner
             int tabGap = (int)(8 * s);
             int tabX2 = cw - (int)(18 * s) - tabBigW;
             int tabX1 = tabX2 - tabGap - tabChildW;
-            _lblListTitle.SetBounds((int)(22 * s), (int)(12 * s), tabX1 - (int)(34 * s), (int)(30 * s));
+            int hideW = _listHidden ? Theme.Px(88) : Theme.Px(64);
+            int hideX = _listHidden ? cw - Theme.Px(22) - hideW : tabX1 - Theme.Px(8) - hideW;
+            _lblListTitle.SetBounds((int)(22 * s), (int)(12 * s),
+                Math.Max(Theme.Px(60), hideX - Theme.Px(32)), (int)(30 * s));
+            _btnHideList.SetBounds(hideX, (int)(13 * s), hideW, (int)(28 * s));
             _btnTabChildren.SetBounds(tabX1, (int)(13 * s), tabChildW, (int)(28 * s));
             _btnTabBig.SetBounds(tabX2, (int)(13 * s), tabBigW, (int)(28 * s));
             _list.SetBounds((int)(14 * s), (int)(52 * s), cw - (int)(28 * s), ch - (int)(52 * s) - (int)(12 * s));
@@ -705,9 +810,9 @@ namespace CDiskCleaner
 
         private void SetScanningUi(bool on)
         {
-            _btnMapRescan.Enabled = !on;
-            _btnClean.Enabled = !on;
-            _btnCleanRescan.Enabled = !on;
+            _btnMapRescan.Enabled = !on && !_busy;
+            _btnClean.Enabled = !_busy;
+            _btnCleanRescan.Enabled = !_busy;
             _btnCancel.Visible = on;
             _btnUp.Enabled = !on && _current != null && _current.Parent != null;
         }
@@ -982,7 +1087,7 @@ namespace CDiskCleaner
             var chosen = new List<CleanupItem>();
             foreach (var item in _cleanList.Items)
             {
-                if (item.Checked && item.Size > 0) chosen.Add(item);
+                if (item.Checked && (item.Size > 0 || item.Paths.Count > 0)) chosen.Add(item);
             }
             if (chosen.Count == 0)
             {
@@ -1041,9 +1146,10 @@ namespace CDiskCleaner
 
         private void SetBusy(bool busy, string text)
         {
+            _busy = busy;
             _btnClean.Enabled = !busy;
             _btnCleanRescan.Enabled = !busy;
-            _btnMapRescan.Enabled = !busy;
+            _btnMapRescan.Enabled = !busy && !_scanning;
             _cleanList.Enabled = !busy;
             _lblStatus.Text = text;
         }
