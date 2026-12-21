@@ -83,7 +83,7 @@ namespace CDiskCleaner
             _shotFile = shotFile;
             _shotPath = shotPath;
 
-            Text = "磁盘清理工具 v0.2.1";
+            Text = "磁盘清理工具 v0.2.2";
             BackColor = Theme.Bg;
             ForeColor = Theme.Text;
             Font = Theme.Body;
